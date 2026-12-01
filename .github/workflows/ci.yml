@@ -1,0 +1,102 @@
+# CI for @solustiq/steady.
+#
+# Written for the package's own repository, where the package is the repository root
+# (PACKAGE_DIR "."). While the package lives in a monorepo, copy this file to the monorepo's
+# .github/workflows/ and set PACKAGE_DIR to the package folder (for example packages/steady).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PACKAGE_DIR: "."
+  PNPM_VERSION: "9.10.0"
+
+jobs:
+  test:
+    name: typecheck, build, test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: steady
+          POSTGRES_PASSWORD: steady
+          POSTGRES_DB: steady_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U steady -d steady_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      STEADY_TEST_DATABASE_URL: postgres://steady:steady@localhost:5432/steady_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm --dir "$PACKAGE_DIR" run typecheck
+      # Build before testing: with CI set, the static tests scan dist/ for unsafe SQL and fail
+      # when it is missing.
+      - name: Build
+        run: pnpm --dir "$PACKAGE_DIR" run build
+      - name: Test (unit, chaos, contract on memory and on Postgres 16)
+        run: pnpm --dir "$PACKAGE_DIR" run test
+
+  audit:
+    # Audits the package as a user installs it: pack, install the tarball into an empty project,
+    # audit that project's production dependencies. Auditing a surrounding workspace lockfile
+    # would report vulnerabilities of unrelated development tools.
+    name: audit (isolated install)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm --dir "$PACKAGE_DIR" run build
+      - name: Pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          pnpm --dir "$PACKAGE_DIR" pack --pack-destination "$RUNNER_TEMP/pack"
+      - name: Install the tarball in an empty project
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir audit
+          cd audit
+          echo '{ "name": "steady-audit", "private": true }' > package.json
+          pnpm add "$RUNNER_TEMP"/pack/*.tgz
+      - name: Audit production dependencies
+        working-directory: ${{ runner.temp }}/audit
+        run: pnpm audit --prod --audit-level high

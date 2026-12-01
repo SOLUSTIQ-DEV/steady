@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-labelledby="title desc">
+  <title id="title">How Steady runs a flow</title>
+  <desc id="desc">A periodic tick claims due runs with a lease, runs the next step and records its result, then either finishes the run or parks it (sleep, wait for a signal, retry backoff). A parked run resumes on a later tick. All state lives in four Postgres tables.</desc>
+  <defs>
+    <marker id="head" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <path d="M1 1.5 L10.5 6 L1.2 10.6" fill="none" stroke="#2b2b2b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="head-soft" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <path d="M1 1.5 L10.5 6 L1.2 10.6" fill="none" stroke="#b8572f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .ink { fill: none; stroke: #2b2b2b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .ink2 { fill: none; stroke: #2b2b2b; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
+      .soft { fill: none; stroke: #b8572f; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { fill: none; stroke: #6b6b6b; stroke-width: 1.6; stroke-dasharray: 5 6; stroke-linecap: round; }
+      .t { font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Neue", "Comic Sans MS", cursive; fill: #2b2b2b; }
+      .h { font-size: 19px; font-weight: 700; }
+      .s { font-size: 13.5px; }
+      .n { font-size: 13px; fill: #b8572f; }
+      .code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; fill: #2b2b2b; }
+    </style>
+  </defs>
+
+  <!-- paper -->
+  <path d="M8 10 Q450 4 892 9 Q896 165 891 321 Q450 326 9 320 Q4 165 8 10 Z" fill="#fffdf6" stroke="#e7e0cf" stroke-width="1.5"/>
+
+  <!-- 1. tick -->
+  <path class="ink" d="M32 114 Q95 110 160 113 Q164 155 161 196 Q96 200 33 197 Q28 156 32 114 Z"/>
+  <path class="ink2" d="M35 117 Q96 114 157 116 M158 120 Q161 158 158 193"/>
+  <circle class="ink" cx="96" cy="78" r="21"/>
+  <path class="ink" d="M96 78 L96 64 M96 78 L106 84"/>
+  <text class="t h" x="96" y="150" text-anchor="middle">tick()</text>
+  <text class="t s" x="96" y="173" text-anchor="middle">every minute</text>
+  <text class="t s" x="96" y="216" text-anchor="middle">cron, loop, laptop</text>
+
+  <path class="ink" d="M164 155 Q186 152 204 155" marker-end="url(#head)"/>
+
+  <!-- 2. claim -->
+  <path class="ink" d="M212 113 Q280 109 350 112 Q354 155 350 197 Q281 201 213 197 Q208 155 212 113 Z"/>
+  <path class="ink2" d="M215 200 Q282 203 347 200"/>
+  <text class="t h" x="281" y="150" text-anchor="middle">claim</text>
+  <text class="t s" x="281" y="172" text-anchor="middle">lease due runs</text>
+  <text class="code" x="281" y="216" text-anchor="middle">SKIP LOCKED</text>
+
+  <path class="ink" d="M354 155 Q376 158 396 155" marker-end="url(#head)"/>
+
+  <!-- 3. run step -->
+  <path class="ink" d="M404 112 Q474 108 546 112 Q550 155 545 198 Q475 202 405 198 Q400 155 404 112 Z"/>
+  <path class="ink2" d="M407 108 Q476 105 543 108"/>
+  <text class="t h" x="475" y="150" text-anchor="middle">run step</text>
+  <text class="t s" x="475" y="172" text-anchor="middle">record result</text>
+  <!-- next step loop -->
+  <path class="ink" d="M420 106 C 414 64, 470 58, 466 100" marker-end="url(#head)"/>
+  <text class="t s" x="404" y="58" text-anchor="middle">next step</text>
+  <!-- to done -->
+  <path class="ink" d="M530 106 C 548 60, 570 46, 604 44" marker-end="url(#head)"/>
+
+  <!-- done -->
+  <path class="ink" d="M612 22 Q680 19 748 22 Q751 45 748 68 Q680 71 613 68 Q609 45 612 22 Z"/>
+  <text class="t s" x="680" y="42" text-anchor="middle"><tspan font-weight="700">done</tspan></text>
+  <text class="t s" x="680" y="60" text-anchor="middle">completed or failed</text>
+
+  <path class="ink" d="M550 155 Q572 152 594 155" marker-end="url(#head)"/>
+
+  <!-- 4. park -->
+  <path class="ink" d="M602 112 Q672 109 744 113 Q748 155 744 198 Q673 202 603 198 Q598 155 602 112 Z"/>
+  <path class="ink2" d="M741 116 Q745 156 741 195"/>
+  <text class="t h" x="673" y="135" text-anchor="middle">park</text>
+  <text class="code" x="673" y="156" text-anchor="middle">sleep("2d")</text>
+  <text class="code" x="673" y="173" text-anchor="middle">waitForSignal()</text>
+  <text class="code" x="673" y="190" text-anchor="middle">retry backoff</text>
+
+  <!-- postgres -->
+  <path class="ink" d="M782 122 Q782 108 830 108 Q878 108 878 122 Q878 136 830 136 Q782 136 782 122 Z"/>
+  <path class="ink" d="M782 122 L782 192 Q782 206 830 206 Q878 206 878 192 L878 122"/>
+  <path class="ink2" d="M784 150 Q830 164 876 150"/>
+  <text class="t s" x="830" y="174" text-anchor="middle" font-weight="700">Postgres</text>
+  <text class="t s" x="830" y="192" text-anchor="middle">4 tables</text>
+  <path class="dash" d="M748 155 L776 155"/>
+  <text class="t n" x="830" y="226" text-anchor="middle">state saved</text>
+
+  <!-- resume loop -->
+  <path class="soft" d="M673 204 C 676 250, 660 268, 600 270 L 160 272 C 112 272, 96 258, 96 228" marker-end="url(#head-soft)"/>
+  <text class="t n" x="390" y="295" text-anchor="middle">resume on a later tick: wake time reached, or a signal arrived</text>
+  <text class="t n" x="390" y="313" text-anchor="middle">(recorded steps are replayed from the journal, not run again)</text>
+</svg>

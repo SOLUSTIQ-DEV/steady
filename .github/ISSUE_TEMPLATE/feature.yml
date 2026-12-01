@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a change or an addition to Steady.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Steady stays small on purpose. Please describe the problem first; the solution can follow.
+        See "What Steady does not do" in docs/comparison.md before proposing a large feature.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and why is it hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The API or behaviour you have in mind. Code sketches welcome.
+      render: ts
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and workarounds
+      description: What you do today, or other designs you considered.
+  - type: textarea
+    id: guarantees
+    attributes:
+      label: Effect on guarantees and security
+      description: Does this change replay, leases, signals, tenancy, limits, redaction or encryption? How?

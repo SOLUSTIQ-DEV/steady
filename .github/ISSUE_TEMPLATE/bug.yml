@@ -1,0 +1,61 @@
+name: Bug report
+description: Something in Steady does not behave as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Security problems must not be reported here: follow SECURITY.md instead.
+        A failing test or a short script against `memoryStore()` gets the fastest fix.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: The smallest flow and calls that show the problem. Remove secrets and personal data.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: history
+    attributes:
+      label: Run history or tick result
+      description: Output of `steady.history(runId)` and/or the `TickResult`, if relevant.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Steady version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: store
+    attributes:
+      label: Store and driver
+      options:
+        - memoryStore
+        - pg (node-postgres)
+        - postgres.js
+        - "@neondatabase/serverless"
+        - custom StoreAdapter or SqlAdapter
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Node and Postgres versions, host
+      placeholder: "Node 22.11, Postgres 16.4, Vercel cron every minute"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I read docs/guarantees.md and this is not the documented at-least-once behaviour of step bodies.
+          required: true

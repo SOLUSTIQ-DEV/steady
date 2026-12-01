@@ -1,0 +1,154 @@
+{
+  "name": "@solustiq/steady",
+  "version": "0.1.0",
+  "description": "Durable, resumable multi-step jobs on Postgres: steps that survive crashes, sleeps for days, signals, retries and cron schedules, driven by a periodic tick().",
+  "license": "MIT",
+  "author": "Solustiq",
+  "homepage": "https://solustiq-dev.github.io/steady/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SOLUSTIQ-DEV/steady.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SOLUSTIQ-DEV/steady/issues"
+  },
+  "private": false,
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./pg": {
+      "import": {
+        "types": "./dist/pg.d.ts",
+        "default": "./dist/pg.js"
+      },
+      "require": {
+        "types": "./dist/pg.d.cts",
+        "default": "./dist/pg.cjs"
+      }
+    },
+    "./postgres": {
+      "import": {
+        "types": "./dist/postgres.d.ts",
+        "default": "./dist/postgres.js"
+      },
+      "require": {
+        "types": "./dist/postgres.d.cts",
+        "default": "./dist/postgres.cjs"
+      }
+    },
+    "./neon": {
+      "import": {
+        "types": "./dist/neon.d.ts",
+        "default": "./dist/neon.js"
+      },
+      "require": {
+        "types": "./dist/neon.d.cts",
+        "default": "./dist/neon.cjs"
+      }
+    },
+    "./drizzle": {
+      "import": {
+        "types": "./dist/drizzle.d.ts",
+        "default": "./dist/drizzle.js"
+      },
+      "require": {
+        "types": "./dist/drizzle.d.cts",
+        "default": "./dist/drizzle.cjs"
+      }
+    },
+    "./sql/steady.sql": "./sql/steady.sql",
+    "./sql/rls.sql": "./sql/rls.sql",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "sql",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "keywords": [
+    "durable",
+    "durable-execution",
+    "workflow",
+    "workflow-engine",
+    "postgres",
+    "postgresql",
+    "cron",
+    "scheduler",
+    "jobs",
+    "background-jobs",
+    "steps",
+    "resumable",
+    "retry",
+    "signals",
+    "serverless",
+    "neon",
+    "typescript"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "test:db": "sh scripts/test-db.sh",
+    "audit": "pnpm audit --prod --audit-level high",
+    "format": "prettier --write \"**/*.{ts,md,json}\""
+  },
+  "peerDependencies": {
+    "@neondatabase/serverless": ">=0.10.0",
+    "drizzle-orm": ">=0.36.0",
+    "pg": ">=8.0.0",
+    "postgres": ">=3.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@neondatabase/serverless": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    },
+    "postgres": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@neondatabase/serverless": "^1.1.0",
+    "@types/node": "^25.1.0",
+    "@types/pg": "^8.23.1",
+    "drizzle-orm": "^0.45.2",
+    "eslint": "^9.39.2",
+    "fast-check": "^4.11.0",
+    "pg": "^8.16.0",
+    "postgres": "3.4.9",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "@eslint/js": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "typescript-eslint": "^8.54.0",
+    "prettier": "^3.8.1"
+  },
+  "packageManager": "pnpm@9.10.0"
+}
