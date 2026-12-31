@@ -1,0 +1,9 @@
+# How Stead installs and tests this repository. The commands run only inside a throwaway box.
+version: 1
+install: corepack pnpm install --frozen-lockfile
+test: corepack pnpm run test
+test_file: corepack pnpm exec vitest run {file}
+test_suffixes: [".test.ts", ".test.tsx", ".test.js", ".spec.ts"]
+services: [postgres]
+env:
+  STEADY_TEST_DATABASE_URL: "postgres://box:box@{{postgres}}:5432/box"
