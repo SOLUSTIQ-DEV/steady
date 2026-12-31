@@ -873,7 +873,8 @@ export function storeContract(label: string, setup: () => Promise<ContractTarget
         const signals = (await steady.history(run.id))!.signals
         expect(signals).toHaveLength(LIMITS.maxBufferedSignals)
         expect(signals.some((s) => s.name === "go")).toBe(false)
-      })
+        // About 1,000 round trips in a row: more than the default 5 s on a slow Postgres.
+      }, 30_000)
 
       it("redaction: secrets never reach the store, and the flow sees the redacted value", async () => {
         const { steady, store } = ctx
