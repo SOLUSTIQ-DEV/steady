@@ -145,10 +145,10 @@
     "pg": "^8.16.0",
     "postgres": "3.4.9",
     "prettier": "^3.8.1",
-    "tsup": "^8.5.0",
+    "tsup": "^9.0.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.54.0",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@9.10.0"
 }
